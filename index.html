@@ -158,6 +158,159 @@
       line-height: 1.6;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(13, 19, 27, 0.55);
+      backdrop-filter: blur(16px);
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .birth-modal {
+      width: min(92vw, 460px);
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(111, 167, 167, 0.18) 0%, rgba(43, 49, 60, 0.88) 100%);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 20pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .modal-copy,
+    .modal-note,
+    .modal-error {
+      margin: 0;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .modal-copy,
+    .modal-note {
+      color: var(--text-soft);
+      font-size: 10.5pt;
+    }
+
+    .modal-error {
+      min-height: 1.6em;
+      color: #ffe2b8;
+      font-size: 10pt;
+    }
+
+    .birth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .time-grid[hidden] {
+      display: none;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 10pt;
+      color: var(--text-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .field-input {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: rgba(10, 18, 28, 0.28);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 18pt;
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .field-input::placeholder {
+      color: rgba(244, 247, 251, 0.32);
+    }
+
+    .field-input:focus {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(10, 18, 28, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .field-input::-webkit-outer-spin-button,
+    .field-input::-webkit-inner-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    .time-toggle,
+    .submit-button {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 14px 18px;
+      color: var(--text-main);
+      font: inherit;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .time-toggle {
+      background: rgba(10, 18, 28, 0.22);
+    }
+
+    .submit-button {
+      background: rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+    }
+
+    .time-toggle:hover,
+    .time-toggle:focus-visible,
+    .submit-button:hover,
+    .submit-button:focus-visible {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
     @media (max-width: 768px) {
       :root {
         --clock-size: 28pt;
@@ -182,28 +335,84 @@
       .birth-summary {
         font-size: 10pt;
       }
+
+      .birth-modal {
+        padding: 22px;
+        border-radius: 20px;
+      }
+
+      .field-grid,
+      .time-grid {
+        gap: 10px;
+      }
+
+      .field-input {
+        font-size: 15pt;
+        padding: 12px;
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <section class="clock-wrap" aria-label="실시간 시계">
+    <section class="clock-wrap" aria-label="&#49892;&#49804;&#44036; &#49884;&#44228;">
       <h1 class="clock" id="clock">00:00:00</h1>
       <p class="clock-date" id="clock-date">0000. 00. 00.</p>
     </section>
 
-    <section class="money-wrap" aria-label="계산된 금액">
+    <section class="money-wrap" aria-label="&#44228;&#49328;&#46108; &#44552;&#50529;">
       <p class="money-number" id="money-number">0</p>
-      <span class="money-unit" id="money-unit">원</span>
+      <span class="money-unit" id="money-unit">&#50896;</span>
     </section>
 
-    <section class="control-panel" aria-label="통화 선택">
+    <section class="control-panel" aria-label="&#53685;&#54868; &#49440;&#53469;">
       <div class="currency-buttons" id="currency-buttons"></div>
       <p class="birth-summary" id="birth-summary">
-        페이지에 들어오면 생년월일시를 묻는 창이 열립니다. 새로고침하면 다시 입력받습니다.
+        &#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;. &#54868;&#47732; &#49884;&#51089; &#51204; &#47784;&#45804;&#50640;&#49436; &#44592;&#51456; &#45216;&#51676;&#47484; &#51077;&#47141;&#54644;&#51452;&#49464;&#50836;.
       </p>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="birth-modal" role="dialog" aria-modal="true" aria-labelledby="birth-modal-title">
+    <form class="birth-modal birth-form" id="birth-form" novalidate>
+      <h2 class="modal-title" id="birth-modal-title">&#44592;&#51456; &#49884;&#44036; &#51077;&#47141;</h2>
+      <p class="modal-copy">&#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;.</p>
+
+      <div class="field-grid">
+        <label class="field" for="birth-year">
+          <span class="field-label">Year</span>
+          <input class="field-input" id="birth-year" name="year" type="text" inputmode="numeric" maxlength="4" placeholder="2002" autocomplete="off">
+        </label>
+        <label class="field" for="birth-month">
+          <span class="field-label">Month</span>
+          <input class="field-input" id="birth-month" name="month" type="text" inputmode="numeric" maxlength="2" placeholder="02" autocomplete="off">
+        </label>
+        <label class="field" for="birth-day">
+          <span class="field-label">Day</span>
+          <input class="field-input" id="birth-day" name="day" type="text" inputmode="numeric" maxlength="2" placeholder="13" autocomplete="off">
+        </label>
+      </div>
+
+      <button class="time-toggle" id="time-toggle" type="button" aria-expanded="false" aria-controls="time-fields">
+        &#49884;&#44036; &#51077;&#47141; &#50676;&#44592;
+      </button>
+
+      <div class="time-grid" id="time-fields" hidden>
+        <label class="field" for="birth-hour">
+          <span class="field-label">Hour</span>
+          <input class="field-input" id="birth-hour" name="hour" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off">
+        </label>
+        <label class="field" for="birth-minute">
+          <span class="field-label">Minute</span>
+          <input class="field-input" id="birth-minute" name="minute" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off">
+        </label>
+      </div>
+
+      <p class="modal-note">&#49884;&#44036;&#51012; &#49373;&#47029;&#54616;&#47732; 00:00&#51004;&#47196; &#52376;&#47532;&#46121;&#45768;&#45796;.</p>
+      <p class="modal-error" id="birth-form-error" aria-live="polite"></p>
+      <button class="submit-button" type="submit">&#44228;&#49328; &#49884;&#51089;</button>
+    </form>
+  </div>
 
   <script type="module" src="./render.js"></script>
 </body>

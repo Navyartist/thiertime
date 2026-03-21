@@ -1,11 +1,11 @@
 import {
   CURRENCIES,
   calculateLifetimeValue,
+  createBirthDate,
   formatAmount,
   formatBirthSummary,
   formatClock,
-  formatDate,
-  parseBirthInput
+  formatDate
 } from "./cal.js";
 
 const clockElement = document.getElementById("clock");
@@ -14,29 +14,69 @@ const moneyNumberElement = document.getElementById("money-number");
 const moneyUnitElement = document.getElementById("money-unit");
 const currencyButtonsElement = document.getElementById("currency-buttons");
 const birthSummaryElement = document.getElementById("birth-summary");
+const birthModalElement = document.getElementById("birth-modal");
+const birthFormElement = document.getElementById("birth-form");
+const birthFormErrorElement = document.getElementById("birth-form-error");
+const timeToggleElement = document.getElementById("time-toggle");
+const timeFieldsElement = document.getElementById("time-fields");
+
+const yearInputElement = document.getElementById("birth-year");
+const monthInputElement = document.getElementById("birth-month");
+const dayInputElement = document.getElementById("birth-day");
+const hourInputElement = document.getElementById("birth-hour");
+const minuteInputElement = document.getElementById("birth-minute");
 
 let selectedCurrencyCode = "KRW";
 let birthDate = null;
 
-function promptForBirthDate() {
-  const message =
-    "\uC0DD\uB144\uC6D4\uC77C\uC2DC\uB97C \uC785\uB825\uD558\uC138\uC694.\n\uC608: 2001-06-15 \uB610\uB294 2001-06-15 14:30\n\uC2DC\uAC04\uC744 \uC0DD\uB7B5\uD558\uBA74 00:00\uC73C\uB85C \uCC98\uB9AC\uD569\uB2C8\uB2E4.";
+function sanitizeNumericInput(event) {
+  const input = event.currentTarget;
+  const maxLength = Number(input.maxLength) || 99;
 
-  while (true) {
-    const input = window.prompt(message, "");
+  input.value = input.value.replace(/\D/g, "").slice(0, maxLength);
+}
 
-    if (input === null) {
-      return new Date();
-    }
+function setTimeFieldsVisible(isVisible) {
+  timeFieldsElement.hidden = !isVisible;
+  timeToggleElement.setAttribute("aria-expanded", String(isVisible));
+  timeToggleElement.textContent = isVisible
+    ? "\uC2DC\uAC04 \uC785\uB825 \uB2EB\uAE30"
+    : "\uC2DC\uAC04 \uC785\uB825 \uC5F4\uAE30";
+}
 
-    const parsedDate = parseBirthInput(input);
+function setModalVisible(isVisible) {
+  birthModalElement.hidden = !isVisible;
 
-    if (parsedDate) {
-      return parsedDate;
-    }
-
-    window.alert("\uD615\uC2DD\uC774 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. YYYY-MM-DD \uB610\uB294 YYYY-MM-DD HH:mm \uD615\uC2DD\uC73C\uB85C \uC785\uB825\uD574\uC8FC\uC138\uC694.");
+  if (isVisible) {
+    yearInputElement.focus();
+    return;
   }
+
+  birthFormErrorElement.textContent = "";
+}
+
+function readBirthDateFromForm() {
+  const year = yearInputElement.value.trim();
+  const month = monthInputElement.value.trim();
+  const day = dayInputElement.value.trim();
+  const hour = timeFieldsElement.hidden ? "0" : hourInputElement.value.trim() || "0";
+  const minute = timeFieldsElement.hidden ? "0" : minuteInputElement.value.trim() || "0";
+
+  if (!year || !month || !day) {
+    return {
+      error: "\uB144, \uC6D4, \uC77C\uC744 \uBAA8\uB450 \uC785\uB825\uD574\uC8FC\uC138\uC694."
+    };
+  }
+
+  const createdDate = createBirthDate({ year, month, day, hour, minute });
+
+  if (!createdDate) {
+    return {
+      error: "\uC720\uD6A8\uD55C \uB0A0\uC9DC\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694."
+    };
+  }
+
+  return { value: createdDate };
 }
 
 function renderCurrencyButtons() {
@@ -73,19 +113,72 @@ function syncActiveCurrencyButton() {
 
 function updateDisplay() {
   const now = new Date();
-  const { amountKrw } = calculateLifetimeValue(birthDate, now);
-  const money = formatAmount(amountKrw, selectedCurrencyCode);
 
   clockElement.textContent = formatClock(now);
   clockDateElement.textContent = formatDate(now);
+
+  if (!birthDate) {
+    moneyNumberElement.textContent = "0";
+    moneyUnitElement.textContent = "\uC6D0";
+    birthSummaryElement.textContent =
+      "\uC785\uB825\uD55C \uC2DC\uAC04\uC744 \uAE30\uC900\uC73C\uB85C \uB3C8\uC774 \uACC4\uC0B0\uB429\uB2C8\uB2E4. \uD654\uBA74 \uC2DC\uC791 \uC804 \uBAA8\uB2EC\uC5D0\uC11C \uAE30\uC900 \uB0A0\uC9DC\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694.";
+    return;
+  }
+
+  const { amountKrw } = calculateLifetimeValue(birthDate, now);
+  const money = formatAmount(amountKrw, selectedCurrencyCode);
+
   moneyNumberElement.textContent = money.formattedNumber;
   moneyUnitElement.textContent = money.code === "KRW" ? money.unit : `${money.symbol} ${money.unit}`;
   birthSummaryElement.textContent = formatBirthSummary(birthDate, amountKrw);
 }
 
+function attachInputBehaviors() {
+  const inputs = [
+    yearInputElement,
+    monthInputElement,
+    dayInputElement,
+    hourInputElement,
+    minuteInputElement
+  ];
+
+  for (const input of inputs) {
+    input.addEventListener("input", sanitizeNumericInput);
+  }
+}
+
+function attachModalBehaviors() {
+  timeToggleElement.addEventListener("click", () => {
+    const nextVisible = timeFieldsElement.hidden;
+    setTimeFieldsVisible(nextVisible);
+
+    if (nextVisible) {
+      hourInputElement.focus();
+    }
+  });
+
+  birthFormElement.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const result = readBirthDateFromForm();
+
+    if (result.error) {
+      birthFormErrorElement.textContent = result.error;
+      return;
+    }
+
+    birthDate = result.value;
+    setModalVisible(false);
+    updateDisplay();
+  });
+}
+
 function start() {
-  birthDate = promptForBirthDate();
   renderCurrencyButtons();
+  attachInputBehaviors();
+  attachModalBehaviors();
+  setTimeFieldsVisible(false);
+  setModalVisible(true);
   updateDisplay();
   window.setInterval(updateDisplay, 1000);
 }

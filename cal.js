@@ -44,6 +44,29 @@ export function parseBirthInput(input) {
   return candidate;
 }
 
+export function createBirthDate(parts) {
+  const year = Number(parts.year);
+  const monthIndex = Number(parts.month) - 1;
+  const day = Number(parts.day);
+  const hour = Number(parts.hour ?? 0);
+  const minute = Number(parts.minute ?? 0);
+
+  const candidate = new Date(year, monthIndex, day, hour, minute, 0, 0);
+
+  if (
+    Number.isNaN(candidate.getTime()) ||
+    candidate.getFullYear() !== year ||
+    candidate.getMonth() !== monthIndex ||
+    candidate.getDate() !== day ||
+    candidate.getHours() !== hour ||
+    candidate.getMinutes() !== minute
+  ) {
+    return null;
+  }
+
+  return candidate;
+}
+
 export function calculateLifetimeValue(birthDate, now = new Date()) {
   const elapsedMilliseconds = Math.max(0, now.getTime() - birthDate.getTime());
   const elapsedHours = elapsedMilliseconds / (1000 * 60 * 60);
@@ -104,19 +127,10 @@ export function formatDate(now = new Date()) {
   }).format(now);
 }
 
-export function formatBirthSummary(birthDate, amountKrw) {
-  const birthText = new Intl.DateTimeFormat("ko-KR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  }).format(birthDate);
-
+export function formatBirthSummary(_birthDate, amountKrw) {
   const roundedKrw = new Intl.NumberFormat("ko-KR", {
     maximumFractionDigits: 0
   }).format(amountKrw);
 
-  return `${birthText}\uBD80\uD130 \uD750\uB978 \uC2DC\uAC04\uC744 \uAE30\uC900\uC73C\uB85C \uACC4\uC0B0 \uC911\uC785\uB2C8\uB2E4. \uD604\uC7AC \uAE30\uC900 \uC6D0\uD654 \uAC12\uC740 ${roundedKrw}\uC6D0\uC785\uB2C8\uB2E4.`;
+  return `\uC785\uB825\uD55C \uC2DC\uAC04\uC744 \uAE30\uC900\uC73C\uB85C \uB3C8\uC774 \uACC4\uC0B0\uB429\uB2C8\uB2E4. \uD604\uC7AC \uAE30\uC900 \uC6D0\uD654 \uAC12\uC740 ${roundedKrw}\uC6D0\uC785\uB2C8\uB2E4.`;
 }
