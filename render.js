@@ -80,6 +80,11 @@ function saveBirthDate(date) {
   window.localStorage.setItem(STORAGE_KEY, date.toISOString());
 }
 
+function setBirthDateToNow() {
+  birthDate = new Date();
+  saveBirthDate(birthDate);
+}
+
 function clearSavedBirthDate() {
   window.localStorage.removeItem(STORAGE_KEY);
 }
@@ -213,6 +218,7 @@ function attachInputBehaviors() {
 
 function attachModalBehaviors() {
   birthModalCloseElement.addEventListener("click", () => {
+    setBirthDateToNow();
     setModalVisible(false);
     window.setTimeout(updateDisplay, 200);
   });
@@ -237,6 +243,7 @@ function attachModalBehaviors() {
     }
 
     if (result.dismissed) {
+      setBirthDateToNow();
       setModalVisible(false);
       window.setTimeout(updateDisplay, 200);
       return;
