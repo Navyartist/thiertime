@@ -168,10 +168,16 @@
       padding: 24px;
       background: rgba(13, 19, 27, 0.55);
       backdrop-filter: blur(16px);
+      opacity: 1;
+      transition: opacity 200ms ease;
     }
 
     .modal-backdrop[hidden] {
       display: none;
+    }
+
+    .modal-backdrop.is-closing {
+      opacity: 0;
     }
 
     .birth-modal {
@@ -183,6 +189,14 @@
       background:
         linear-gradient(180deg, rgba(111, 167, 167, 0.18) 0%, rgba(43, 49, 60, 0.88) 100%);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .modal-backdrop.is-closing .birth-modal {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
     }
 
     .modal-close {
@@ -394,7 +408,7 @@
     <section class="control-panel" aria-label="&#53685;&#54868; &#49440;&#53469;">
       <div class="currency-buttons" id="currency-buttons"></div>
       <p class="birth-summary" id="birth-summary">
-        &#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;. &#54868;&#47732; &#49884;&#51089; &#51204; &#47784;&#45804;&#50640;&#49436; &#44592;&#51456; &#45216;&#51676;&#47484; &#51077;&#47141;&#54644;&#51452;&#49464;&#50836;.
+        &#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#44552;&#50529;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;. &#54788;&#51116; &#44592;&#51456; &#50896;&#54868; &#44050;&#51008; 0&#50896;&#51077;&#45768;&#45796;.
       </p>
       <p class="birth-summary" id="refresh-guide">
         &#45936;&#51060;&#53552;&#47484; &#51116;&#51077;&#47141;&#54616;&#47140;&#47732; Ctrl + F5
@@ -406,7 +420,7 @@
     <form class="birth-modal birth-form" id="birth-form" novalidate>
       <button class="modal-close" id="birth-modal-close" type="button" aria-label="Close">X</button>
       <h2 class="modal-title" id="birth-modal-title">&#44592;&#51456; &#49884;&#44036; &#51077;&#47141;</h2>
-      <p class="modal-copy">&#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;.</p>
+      <p class="modal-copy">&#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#44228;&#49328;&#51060; &#51652;&#54665;&#46121;&#45768;&#45796;.</p>
 
       <div class="field-grid">
         <label class="field" for="birth-year">

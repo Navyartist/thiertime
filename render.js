@@ -30,6 +30,7 @@ const minuteInputElement = document.getElementById("birth-minute");
 
 let selectedCurrencyCode = "KRW";
 let birthDate = null;
+let modalCloseTimerId = null;
 
 const STORAGE_KEY = "thier-time.birth-date";
 const RESET_FLAG_KEY = "thier-time.reset-on-reload";
@@ -50,14 +51,29 @@ function setTimeFieldsVisible(isVisible) {
 }
 
 function setModalVisible(isVisible) {
-  birthModalElement.hidden = !isVisible;
-
   if (isVisible) {
+    if (modalCloseTimerId) {
+      window.clearTimeout(modalCloseTimerId);
+      modalCloseTimerId = null;
+    }
+
+    birthModalElement.hidden = false;
+    birthModalElement.classList.remove("is-closing");
     yearInputElement.focus();
     return;
   }
 
+  if (birthModalElement.hidden) {
+    return;
+  }
+
   birthFormErrorElement.textContent = "";
+  birthModalElement.classList.add("is-closing");
+  modalCloseTimerId = window.setTimeout(() => {
+    birthModalElement.hidden = true;
+    birthModalElement.classList.remove("is-closing");
+    modalCloseTimerId = null;
+  }, 200);
 }
 
 function saveBirthDate(date) {
@@ -102,6 +118,12 @@ function readBirthDateFromForm() {
   const day = dayInputElement.value.trim();
   const hour = timeFieldsElement.hidden ? "0" : hourInputElement.value.trim() || "0";
   const minute = timeFieldsElement.hidden ? "0" : minuteInputElement.value.trim() || "0";
+  const hasNoDateInput = !year && !month && !day;
+  const hasNoTimeInput = !hourInputElement.value.trim() && !minuteInputElement.value.trim();
+
+  if (hasNoDateInput && hasNoTimeInput) {
+    return { dismissed: true };
+  }
 
   if (!year || !month || !day) {
     return {
@@ -161,8 +183,7 @@ function updateDisplay() {
   if (!birthDate) {
     moneyNumberElement.textContent = "0";
     moneyUnitElement.textContent = "\uC6D0";
-    birthSummaryElement.textContent =
-      "\uC785\uB825\uD55C \uC2DC\uAC04\uC744 \uAE30\uC900\uC73C\uB85C \uB3C8\uC774 \uACC4\uC0B0\uB429\uB2C8\uB2E4. \uD654\uBA74 \uC2DC\uC791 \uC804 \uBAA8\uB2EC\uC5D0\uC11C \uAE30\uC900 \uB0A0\uC9DC\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694.";
+    birthSummaryElement.textContent = formatBirthSummary(null, 0);
     refreshGuideElement.hidden = false;
     return;
   }
@@ -193,7 +214,7 @@ function attachInputBehaviors() {
 function attachModalBehaviors() {
   birthModalCloseElement.addEventListener("click", () => {
     setModalVisible(false);
-    updateDisplay();
+    window.setTimeout(updateDisplay, 200);
   });
 
   timeToggleElement.addEventListener("click", () => {
@@ -215,10 +236,16 @@ function attachModalBehaviors() {
       return;
     }
 
+    if (result.dismissed) {
+      setModalVisible(false);
+      window.setTimeout(updateDisplay, 200);
+      return;
+    }
+
     birthDate = result.value;
     saveBirthDate(birthDate);
     setModalVisible(false);
-    updateDisplay();
+    window.setTimeout(updateDisplay, 200);
   });
 }
 
