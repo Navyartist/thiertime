@@ -14,11 +14,13 @@ const moneyNumberElement = document.getElementById("money-number");
 const moneyUnitElement = document.getElementById("money-unit");
 const currencyButtonsElement = document.getElementById("currency-buttons");
 const birthSummaryElement = document.getElementById("birth-summary");
+const refreshGuideElement = document.getElementById("refresh-guide");
 const birthModalElement = document.getElementById("birth-modal");
 const birthFormElement = document.getElementById("birth-form");
 const birthFormErrorElement = document.getElementById("birth-form-error");
 const timeToggleElement = document.getElementById("time-toggle");
 const timeFieldsElement = document.getElementById("time-fields");
+const birthModalCloseElement = document.getElementById("birth-modal-close");
 
 const yearInputElement = document.getElementById("birth-year");
 const monthInputElement = document.getElementById("birth-month");
@@ -28,6 +30,9 @@ const minuteInputElement = document.getElementById("birth-minute");
 
 let selectedCurrencyCode = "KRW";
 let birthDate = null;
+
+const STORAGE_KEY = "thier-time.birth-date";
+const RESET_FLAG_KEY = "thier-time.reset-on-reload";
 
 function sanitizeNumericInput(event) {
   const input = event.currentTarget;
@@ -53,6 +58,42 @@ function setModalVisible(isVisible) {
   }
 
   birthFormErrorElement.textContent = "";
+}
+
+function saveBirthDate(date) {
+  window.localStorage.setItem(STORAGE_KEY, date.toISOString());
+}
+
+function clearSavedBirthDate() {
+  window.localStorage.removeItem(STORAGE_KEY);
+}
+
+function loadSavedBirthDate() {
+  const storedValue = window.localStorage.getItem(STORAGE_KEY);
+
+  if (!storedValue) {
+    return null;
+  }
+
+  const parsedDate = new Date(storedValue);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    clearSavedBirthDate();
+    return null;
+  }
+
+  return parsedDate;
+}
+
+function consumeResetFlag() {
+  const shouldReset = window.sessionStorage.getItem(RESET_FLAG_KEY) === "true";
+
+  if (shouldReset) {
+    window.sessionStorage.removeItem(RESET_FLAG_KEY);
+    clearSavedBirthDate();
+  }
+
+  return shouldReset;
 }
 
 function readBirthDateFromForm() {
@@ -122,6 +163,7 @@ function updateDisplay() {
     moneyUnitElement.textContent = "\uC6D0";
     birthSummaryElement.textContent =
       "\uC785\uB825\uD55C \uC2DC\uAC04\uC744 \uAE30\uC900\uC73C\uB85C \uB3C8\uC774 \uACC4\uC0B0\uB429\uB2C8\uB2E4. \uD654\uBA74 \uC2DC\uC791 \uC804 \uBAA8\uB2EC\uC5D0\uC11C \uAE30\uC900 \uB0A0\uC9DC\uB97C \uC785\uB825\uD574\uC8FC\uC138\uC694.";
+    refreshGuideElement.hidden = false;
     return;
   }
 
@@ -131,6 +173,7 @@ function updateDisplay() {
   moneyNumberElement.textContent = money.formattedNumber;
   moneyUnitElement.textContent = money.code === "KRW" ? money.unit : `${money.symbol} ${money.unit}`;
   birthSummaryElement.textContent = formatBirthSummary(birthDate, amountKrw);
+  refreshGuideElement.hidden = false;
 }
 
 function attachInputBehaviors() {
@@ -148,6 +191,11 @@ function attachInputBehaviors() {
 }
 
 function attachModalBehaviors() {
+  birthModalCloseElement.addEventListener("click", () => {
+    setModalVisible(false);
+    updateDisplay();
+  });
+
   timeToggleElement.addEventListener("click", () => {
     const nextVisible = timeFieldsElement.hidden;
     setTimeFieldsVisible(nextVisible);
@@ -168,17 +216,37 @@ function attachModalBehaviors() {
     }
 
     birthDate = result.value;
+    saveBirthDate(birthDate);
     setModalVisible(false);
     updateDisplay();
   });
 }
 
+function attachResetShortcut() {
+  window.addEventListener("keydown", (event) => {
+    const isHardReloadShortcut =
+      event.key === "F5" &&
+      event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey;
+
+    if (!isHardReloadShortcut) {
+      return;
+    }
+
+    window.sessionStorage.setItem(RESET_FLAG_KEY, "true");
+  });
+}
+
 function start() {
+  consumeResetFlag();
+  birthDate = loadSavedBirthDate();
   renderCurrencyButtons();
   attachInputBehaviors();
   attachModalBehaviors();
+  attachResetShortcut();
   setTimeFieldsVisible(false);
-  setModalVisible(true);
+  setModalVisible(!birthDate);
   updateDisplay();
   window.setInterval(updateDisplay, 1000);
 }

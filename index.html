@@ -175,6 +175,7 @@
     }
 
     .birth-modal {
+      position: relative;
       width: min(92vw, 460px);
       padding: 28px;
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -182,6 +183,31 @@
       background:
         linear-gradient(180deg, rgba(111, 167, 167, 0.18) 0%, rgba(43, 49, 60, 0.88) 100%);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(10, 18, 28, 0.2);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 16pt;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .modal-close:hover,
+    .modal-close:focus-visible {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+      outline: none;
     }
 
     .modal-title {
@@ -370,26 +396,30 @@
       <p class="birth-summary" id="birth-summary">
         &#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;. &#54868;&#47732; &#49884;&#51089; &#51204; &#47784;&#45804;&#50640;&#49436; &#44592;&#51456; &#45216;&#51676;&#47484; &#51077;&#47141;&#54644;&#51452;&#49464;&#50836;.
       </p>
+      <p class="birth-summary" id="refresh-guide">
+        &#45936;&#51060;&#53552;&#47484; &#51116;&#51077;&#47141;&#54616;&#47140;&#47732; Ctrl + F5
+      </p>
     </section>
   </main>
 
   <div class="modal-backdrop" id="birth-modal" role="dialog" aria-modal="true" aria-labelledby="birth-modal-title">
     <form class="birth-modal birth-form" id="birth-form" novalidate>
+      <button class="modal-close" id="birth-modal-close" type="button" aria-label="Close">X</button>
       <h2 class="modal-title" id="birth-modal-title">&#44592;&#51456; &#49884;&#44036; &#51077;&#47141;</h2>
       <p class="modal-copy">&#51077;&#47141;&#54620; &#49884;&#44036;&#51012; &#44592;&#51456;&#51004;&#47196; &#46024;&#51060; &#44228;&#49328;&#46121;&#45768;&#45796;.</p>
 
       <div class="field-grid">
         <label class="field" for="birth-year">
           <span class="field-label">Year</span>
-          <input class="field-input" id="birth-year" name="year" type="text" inputmode="numeric" maxlength="4" placeholder="2002" autocomplete="off">
+          <input class="field-input" id="birth-year" name="year" type="text" inputmode="numeric" maxlength="4" placeholder="1998" autocomplete="off">
         </label>
         <label class="field" for="birth-month">
           <span class="field-label">Month</span>
-          <input class="field-input" id="birth-month" name="month" type="text" inputmode="numeric" maxlength="2" placeholder="02" autocomplete="off">
+          <input class="field-input" id="birth-month" name="month" type="text" inputmode="numeric" maxlength="2" placeholder="07" autocomplete="off">
         </label>
         <label class="field" for="birth-day">
           <span class="field-label">Day</span>
-          <input class="field-input" id="birth-day" name="day" type="text" inputmode="numeric" maxlength="2" placeholder="13" autocomplete="off">
+          <input class="field-input" id="birth-day" name="day" type="text" inputmode="numeric" maxlength="2" placeholder="21" autocomplete="off">
         </label>
       </div>
 
