@@ -125,7 +125,9 @@ export function formatStopwatch(elapsedMilliseconds = 0) {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  const timeParts = [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  const timeParts = [hours, minutes, seconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
 
   return `${days}일 ${timeParts}`;
 }

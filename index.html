@@ -54,16 +54,25 @@
       top: 30%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: min(90vw, 900px);
-      text-align: center;
+      width: min(94vw, 900px);
     }
 
     .clock-header {
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .clock-header > * {
+      min-width: 0;
+    }
+
+    .clock-stack {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .clock {
@@ -77,6 +86,9 @@
     }
 
     .clock-mode-toggle {
+      grid-column: 3;
+      justify-self: start;
+      align-self: center;
       border: 1px solid var(--panel-border);
       border-radius: 999px;
       padding: 7px 10px;
@@ -404,9 +416,22 @@
         top: 28%;
       }
 
+      .clock-header {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        row-gap: 10px;
+      }
+
+      .clock-stack,
+      .clock-mode-toggle {
+        grid-column: auto;
+        justify-self: center;
+      }
+
       .money-wrap {
         flex-wrap: wrap;
         gap: 8px;
+        top: 56%;
       }
 
       .control-panel {
@@ -433,18 +458,42 @@
         padding: 12px;
       }
     }
+
+    @media (max-width: 980px) and (min-width: 769px) {
+      .clock-wrap {
+        top: 27%;
+      }
+
+      .clock-header {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        row-gap: 10px;
+      }
+
+      .clock-stack,
+      .clock-mode-toggle {
+        grid-column: auto;
+        justify-self: center;
+      }
+
+      .money-wrap {
+        top: 56%;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <section class="clock-wrap" aria-label="&#49892;&#49804;&#44036; &#49884;&#44228;">
       <div class="clock-header">
-        <h1 class="clock" id="clock">00:00:00</h1>
+        <div class="clock-stack">
+          <h1 class="clock" id="clock">00:00:00</h1>
+          <p class="clock-date" id="clock-date">0000. 00. 00.</p>
+        </div>
         <button class="clock-mode-toggle" id="clock-mode-toggle" type="button" aria-pressed="false">
           toogle
         </button>
       </div>
-      <p class="clock-date" id="clock-date">0000. 00. 00.</p>
     </section>
 
     <section class="money-wrap" aria-label="&#44228;&#49328;&#46108; &#44552;&#50529;">
