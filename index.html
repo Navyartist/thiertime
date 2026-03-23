@@ -58,6 +58,14 @@
       text-align: center;
     }
 
+    .clock-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .clock {
       margin: 0;
       font-size: var(--clock-size);
@@ -66,6 +74,40 @@
       line-height: 1.05;
       text-transform: uppercase;
       text-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .clock-mode-toggle {
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: rgba(10, 18, 28, 0.2);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 9pt;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .clock-mode-toggle:hover,
+    .clock-mode-toggle:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(10, 18, 28, 0.3);
+      outline: none;
+    }
+
+    .clock-mode-toggle.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .clock-mode-toggle:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
     }
 
     .clock-date {
@@ -396,7 +438,12 @@
 <body>
   <main>
     <section class="clock-wrap" aria-label="&#49892;&#49804;&#44036; &#49884;&#44228;">
-      <h1 class="clock" id="clock">00:00:00</h1>
+      <div class="clock-header">
+        <h1 class="clock" id="clock">00:00:00</h1>
+        <button class="clock-mode-toggle" id="clock-mode-toggle" type="button" aria-pressed="false">
+          toogle
+        </button>
+      </div>
       <p class="clock-date" id="clock-date">0000. 00. 00.</p>
     </section>
 

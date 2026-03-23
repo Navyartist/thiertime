@@ -118,6 +118,15 @@ export function formatClock(now = new Date()) {
   }).format(now);
 }
 
+export function formatStopwatch(elapsedMilliseconds = 0) {
+  const totalSeconds = Math.max(0, Math.floor(elapsedMilliseconds / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+}
+
 export function formatDate(now = new Date()) {
   return new Intl.DateTimeFormat("ko-KR", {
     year: "numeric",

@@ -5,11 +5,13 @@ import {
   formatAmount,
   formatBirthSummary,
   formatClock,
-  formatDate
+  formatDate,
+  formatStopwatch
 } from "./cal.js";
 
 const clockElement = document.getElementById("clock");
 const clockDateElement = document.getElementById("clock-date");
+const clockModeToggleElement = document.getElementById("clock-mode-toggle");
 const moneyNumberElement = document.getElementById("money-number");
 const moneyUnitElement = document.getElementById("money-unit");
 const currencyButtonsElement = document.getElementById("currency-buttons");
@@ -30,6 +32,7 @@ const minuteInputElement = document.getElementById("birth-minute");
 
 let selectedCurrencyCode = "KRW";
 let birthDate = null;
+let clockMode = "clock";
 let modalCloseTimerId = null;
 
 const STORAGE_KEY = "thier-time.birth-date";
@@ -181,9 +184,15 @@ function syncActiveCurrencyButton() {
 
 function updateDisplay() {
   const now = new Date();
+  const isStopwatchMode = clockMode === "stopwatch" && Boolean(birthDate);
 
-  clockElement.textContent = formatClock(now);
+  clockElement.textContent = isStopwatchMode
+    ? formatStopwatch(now.getTime() - birthDate.getTime())
+    : formatClock(now);
   clockDateElement.textContent = formatDate(now);
+  clockModeToggleElement.disabled = !birthDate;
+  clockModeToggleElement.classList.toggle("is-active", isStopwatchMode);
+  clockModeToggleElement.setAttribute("aria-pressed", String(isStopwatchMode));
 
   if (!birthDate) {
     moneyNumberElement.textContent = "0";
@@ -221,6 +230,15 @@ function attachModalBehaviors() {
     setBirthDateToNow();
     setModalVisible(false);
     window.setTimeout(updateDisplay, 200);
+  });
+
+  clockModeToggleElement.addEventListener("click", () => {
+    if (!birthDate) {
+      return;
+    }
+
+    clockMode = clockMode === "clock" ? "stopwatch" : "clock";
+    updateDisplay();
   });
 
   timeToggleElement.addEventListener("click", () => {
@@ -275,6 +293,7 @@ function attachResetShortcut() {
 function start() {
   consumeResetFlag();
   birthDate = loadSavedBirthDate();
+  clockMode = "clock";
   renderCurrencyButtons();
   attachInputBehaviors();
   attachModalBehaviors();
