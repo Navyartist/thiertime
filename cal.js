@@ -120,11 +120,14 @@ export function formatClock(now = new Date()) {
 
 export function formatStopwatch(elapsedMilliseconds = 0) {
   const totalSeconds = Math.max(0, Math.floor(elapsedMilliseconds / 1000));
-  const hours = Math.floor(totalSeconds / 3600);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  const timeParts = [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+
+  return `${days}일 ${timeParts}`;
 }
 
 export function formatDate(now = new Date()) {
